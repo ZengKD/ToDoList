@@ -37,7 +37,7 @@ public class UserServiceImpl implements UserService {
         User user = new User();
         user.setLoginName(registerDTO.getLoginName());
         user.setNickname(registerDTO.getNickname());
-        user.setPassword(DigestUtils.md5DigestAsHex(registerDTO.getPassword().getBytes()));
+        user.setPassword(registerDTO.getPassword());
         userMapper.insert(user);
         return convertToVO(user);
     }
@@ -50,8 +50,7 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new RuntimeException("用户不存在");
         }
-        String md5Password = DigestUtils.md5DigestAsHex(loginDTO.getPassword().getBytes());
-        if (!md5Password.equals(user.getPassword())) {
+        if (!loginDTO.getPassword().equals(user.getPassword())) {
             throw new RuntimeException("密码错误");
         }
         String token = jwtUtil.generateToken(user.getId(), user.getLoginName());

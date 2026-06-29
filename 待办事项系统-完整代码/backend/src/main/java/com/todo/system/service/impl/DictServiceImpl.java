@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,10 +26,17 @@ public class DictServiceImpl implements DictService {
     @Autowired
     private TodoMapper todoMapper;
 
-    private static final List<Integer> CATEGORY_IDS = Arrays.asList(1, 2);
-    private static final List<Integer> IMPORTANCE_IDS = Arrays.asList(6, 7);
-    private static final List<Integer> STATUS_IDS = Arrays.asList(3, 4, 5);
-    private static final List<Integer> BUILTIN_STATUS_IDS = Arrays.asList(3, 4, 5);
+    private static final Set<Integer> CATEGORY_IDS = ConcurrentHashMap.newKeySet();
+    private static final Set<Integer> IMPORTANCE_IDS = ConcurrentHashMap.newKeySet();
+    private static final Set<Integer> STATUS_IDS = ConcurrentHashMap.newKeySet();
+    private static final Set<Integer> BUILTIN_STATUS_IDS = ConcurrentHashMap.newKeySet();
+
+    static {
+        CATEGORY_IDS.addAll(Arrays.asList(1, 2));
+        STATUS_IDS.addAll(Arrays.asList(3, 4, 5));
+        BUILTIN_STATUS_IDS.addAll(Arrays.asList(3, 4, 5));
+        IMPORTANCE_IDS.addAll(Arrays.asList(6, 7));
+    }
 
     @Override
     public List<DictVO> getCategoryList() {
@@ -50,13 +59,14 @@ public class DictServiceImpl implements DictService {
         Dict dict = new Dict();
         dict.setRemark(name);
         dictMapper.insert(dict);
+        CATEGORY_IDS.add(dict.getId());
         return convertToVO(dict);
     }
 
     @Override
     public DictVO updateCategory(Integer id, String name) {
         Dict dict = dictMapper.selectById(id);
-        if (dict == null) {
+        if (dict == null || !CATEGORY_IDS.contains(id)) {
             throw new RuntimeException("分类不存在");
         }
         LambdaQueryWrapper<Dict> wrapper = new LambdaQueryWrapper<>();
@@ -72,8 +82,7 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void deleteCategory(Integer id) {
-        Dict dict = dictMapper.selectById(id);
-        if (dict == null) {
+        if (!CATEGORY_IDS.contains(id)) {
             throw new RuntimeException("分类不存在");
         }
         LambdaQueryWrapper<Todo> todoWrapper = new LambdaQueryWrapper<>();
@@ -83,6 +92,7 @@ public class DictServiceImpl implements DictService {
             throw new RuntimeException("该分类下有待办事项，无法删除");
         }
         dictMapper.deleteById(id);
+        CATEGORY_IDS.remove(id);
     }
 
     @Override
@@ -106,13 +116,14 @@ public class DictServiceImpl implements DictService {
         Dict dict = new Dict();
         dict.setRemark(name);
         dictMapper.insert(dict);
+        IMPORTANCE_IDS.add(dict.getId());
         return convertToVO(dict);
     }
 
     @Override
     public DictVO updateImportance(Integer id, String name) {
         Dict dict = dictMapper.selectById(id);
-        if (dict == null) {
+        if (dict == null || !IMPORTANCE_IDS.contains(id)) {
             throw new RuntimeException("重要程度不存在");
         }
         LambdaQueryWrapper<Dict> wrapper = new LambdaQueryWrapper<>();
@@ -128,8 +139,7 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void deleteImportance(Integer id) {
-        Dict dict = dictMapper.selectById(id);
-        if (dict == null) {
+        if (!IMPORTANCE_IDS.contains(id)) {
             throw new RuntimeException("重要程度不存在");
         }
         LambdaQueryWrapper<Todo> todoWrapper = new LambdaQueryWrapper<>();
@@ -139,6 +149,7 @@ public class DictServiceImpl implements DictService {
             throw new RuntimeException("该重要程度下有待办事项，无法删除");
         }
         dictMapper.deleteById(id);
+        IMPORTANCE_IDS.remove(id);
     }
 
     @Override
@@ -162,13 +173,14 @@ public class DictServiceImpl implements DictService {
         Dict dict = new Dict();
         dict.setRemark(name);
         dictMapper.insert(dict);
+        STATUS_IDS.add(dict.getId());
         return convertToVO(dict);
     }
 
     @Override
     public DictVO updateStatus(Integer id, String name) {
         Dict dict = dictMapper.selectById(id);
-        if (dict == null) {
+        if (dict == null || !STATUS_IDS.contains(id)) {
             throw new RuntimeException("状态不存在");
         }
         LambdaQueryWrapper<Dict> wrapper = new LambdaQueryWrapper<>();
@@ -184,12 +196,11 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void deleteStatus(Integer id) {
+        if (!STATUS_IDS.contains(id)) {
+            throw new RuntimeException("状态不存在");
+        }
         if (BUILTIN_STATUS_IDS.contains(id)) {
             throw new RuntimeException("系统内置状态不可删除");
-        }
-        Dict dict = dictMapper.selectById(id);
-        if (dict == null) {
-            throw new RuntimeException("状态不存在");
         }
         LambdaQueryWrapper<Todo> todoWrapper = new LambdaQueryWrapper<>();
         todoWrapper.eq(Todo::getStatusId, id);
@@ -198,6 +209,7 @@ public class DictServiceImpl implements DictService {
             throw new RuntimeException("该状态下有待办事项，无法删除");
         }
         dictMapper.deleteById(id);
+        STATUS_IDS.remove(id);
     }
 
     @Override

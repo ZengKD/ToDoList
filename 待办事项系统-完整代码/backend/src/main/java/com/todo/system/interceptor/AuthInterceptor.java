@@ -9,14 +9,32 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.util.Arrays;
+import java.util.List;
+
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
 
     @Autowired
     private JwtUtil jwtUtil;
 
+    private static final List<String> WHITE_LIST = Arrays.asList(
+            "/api/user/login",
+            "/api/user/register",
+            "/api/dict/all",
+            "/api/dict/category/list",
+            "/api/dict/importance/list",
+            "/api/dict/status/list"
+    );
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        String requestURI = request.getRequestURI();
+        
+        if (WHITE_LIST.contains(requestURI)) {
+            return true;
+        }
+        
         String token = request.getHeader("Authorization");
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
