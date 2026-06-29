@@ -6,7 +6,7 @@ server:
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://mysql8:3306/todo_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    url: jdbc:mysql://localhost:3306/todo_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
     password: ZengKangDa@02420920
   jackson:
@@ -29,3 +29,9 @@ mybatis-plus:
 jwt:
   secret: todo-system-secret-key-2026-abcdefghijklmnopqrstuvwxyz
   expire: 86400000
+
+ai:
+  provider: doubao
+  api-key: ${DOUBAO_API_KEY:}
+  base-url: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+  model: ep-20241117151454-7h48g
