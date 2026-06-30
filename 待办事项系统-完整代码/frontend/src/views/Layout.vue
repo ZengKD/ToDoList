@@ -17,6 +17,10 @@
           <el-icon><Setting /></el-icon>
           <span>字典管理</span>
         </el-menu-item>
+        <el-menu-item index="/report">
+          <el-icon><Document /></el-icon>
+          <span>智能报表</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>

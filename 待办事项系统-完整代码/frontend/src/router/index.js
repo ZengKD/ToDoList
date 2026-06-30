@@ -31,6 +31,12 @@ const routes = [
         name: 'Dict',
         component: () => import('@/views/DictManage.vue'),
         meta: { title: '字典管理' }
+      },
+      {
+        path: 'report',
+        name: 'Report',
+        component: () => import('@/views/ReportView.vue'),
+        meta: { title: '智能报表' }
       }
     ]
   }

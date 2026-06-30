@@ -1,5 +1,5 @@
-FROM openjdk:21-jdk
+FROM liferay/jdk21
 WORKDIR /app
 COPY todo-system-1.0.0.jar app.jar
-EXPOSE 8080
-ENTRYPOINT ["java","-jar","app.jar"]
+EXPOSE 8081
+ENTRYPOINT ["java","-Xms256m","-Xmx512m","-jar","app.jar"]

@@ -9,6 +9,8 @@ import com.todo.system.mapper.TodoMapper;
 import com.todo.system.service.ReportService;
 import com.todo.system.vo.ReportVO;
 import com.todo.system.vo.TodoStatisticsVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +26,8 @@ import java.util.*;
 
 @Service
 public class ReportServiceImpl implements ReportService {
+
+    private static final Logger logger = LoggerFactory.getLogger(ReportServiceImpl.class);
 
     @Autowired
     private TodoMapper todoMapper;
@@ -209,6 +213,9 @@ public class ReportServiceImpl implements ReportService {
 
     private String callDoubaoApi(String prompt) {
         try {
+            logger.info("开始调用豆包API, model={}, baseUrl={}", aiConfig.getModel(), aiConfig.getBaseUrl());
+            logger.info("API Key exists: {}", aiConfig.getApiKey() != null && !aiConfig.getApiKey().isEmpty());
+
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("model", aiConfig.getModel());
 
@@ -225,21 +232,29 @@ public class ReportServiceImpl implements ReportService {
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
+            logger.info("发送请求: {}", JSON.toJSONString(requestBody));
+
             String response = restTemplate.postForObject(aiConfig.getBaseUrl(), entity, String.class);
+
+            logger.info("收到响应: {}", response);
 
             JSONObject jsonResponse = JSON.parseObject(response);
 
             if (jsonResponse.containsKey("choices") && !jsonResponse.getJSONArray("choices").isEmpty()) {
                 JSONObject choice = jsonResponse.getJSONArray("choices").getJSONObject(0);
                 if (choice.containsKey("message")) {
-                    return choice.getJSONObject("message").getString("content");
+                    String content = choice.getJSONObject("message").getString("content");
+                    logger.info("提取到报告内容, 长度={}", content != null ? content.length() : 0);
+                    return content;
                 }
             }
 
             String errorInfo = jsonResponse.containsKey("error") ? jsonResponse.getJSONObject("error").getString("message") : "未知错误";
+            logger.error("豆包API响应格式异常: {}", errorInfo);
             throw new RuntimeException("豆包API响应格式异常: " + errorInfo);
 
         } catch (Exception e) {
+            logger.error("AI报告生成失败: {}", e.getMessage(), e);
             throw new RuntimeException("AI报告生成失败: " + e.getMessage());
         }
     }
